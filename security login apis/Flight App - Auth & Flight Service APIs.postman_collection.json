@@ -1,0 +1,348 @@
+{
+	"info": {
+		"_postman_id": "d9d8a5df-1391-4f86-bc73-d5020923abe4",
+		"name": "Flight App - Auth & Flight Service APIs",
+		"description": "Basic APIs for Auth Service and Flight Service. Ports: auth=8081, flight=8083. After Login, replace jwt_token variable with the token you receive.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "42438526"
+	},
+	"item": [
+		{
+			"name": "Auth Service",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Test User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"USER\"\n}\n\n"
+						},
+						"url": {
+							"raw": "http://localhost:8081/api/auth/register",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registers a new user. This endpoint is PUBLIC (no Authorization header needed)."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8081/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Logs in the user and returns a JWT token. Copy the token into the jwt_token collection variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User (me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8081/api/auth/me",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						},
+						"description": "Returns details of the currently authenticated user. Requires jwt_token variable to be set from Login."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Flight Service",
+			"item": [
+				{
+					"name": "Get All Flights",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8083/api/flight/all",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"api",
+								"flight",
+								"all"
+							]
+						},
+						"description": "Returns all flights."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Flights",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8083/api/flights/search?fromCity=DELHI&toCity=MUMBAI&departureDate=2025-12-10&roundTrip=false",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"api",
+								"flights",
+								"search"
+							],
+							"query": [
+								{
+									"key": "fromCity",
+									"value": "DELHI"
+								},
+								{
+									"key": "toCity",
+									"value": "MUMBAI"
+								},
+								{
+									"key": "departureDate",
+									"value": "2025-12-10"
+								},
+								{
+									"key": "roundTrip",
+									"value": "false"
+								}
+							]
+						},
+						"description": "Search flights by fromCity, toCity, departureDate, and roundTrip. Make sure these param names match your controller."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Flight By ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8083/api/flight/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"api",
+								"flight",
+								"1"
+							]
+						},
+						"description": "Returns a single flight by ID. Change 1 to any valid flight ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Flight",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"airlineCode\": \"AI-101\",\n  \"airlineName\": \"Air India\",\n  \"logoUrl\": \"https://example.com/logo.png\",\n  \"fromCity\": \"DELHI\",\n  \"toCity\": \"MUMBAI\",\n  \"departureTime\": \"2025-12-10T09:00:00\",\n  \"arrivalTime\": \"2025-12-10T11:00:00\",\n  \"roundTrip\": false,\n  \"totalSeats\": 120,\n  \"priceOneWay\": 4500.00,\n  \"priceRoundTrip\": 8000.00\n}\n"
+						},
+						"url": {
+							"raw": "http://localhost:8083/api/flight/airline/inventory",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"api",
+								"flight",
+								"airline",
+								"inventory"
+							]
+						},
+						"description": "Creates a new flight. Adjust field names/types to match your Flight DTO/entity."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Flight",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"airlineCode\": \"AI-101\",\n  \"airlineName\": \"Air India Updated\",\n  \"logoUrl\": \"https://example.com/logo-new.png\",\n  \"fromCity\": \"DELHI\",\n  \"toCity\": \"MUMBAI\",\n  \"departureTime\": \"2025-12-10T10:00:00\",\n  \"arrivalTime\": \"2025-12-10T12:00:00\",\n  \"roundTrip\": false,\n  \"availableSeats\": 100,\n  \"priceOneWay\": 4800.00,\n  \"priceRoundTrip\": 8200.00\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8083/api/flights/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"api",
+								"flights",
+								"1"
+							]
+						},
+						"description": "Updates an existing flight (ID=1 here). Adjust body + ID as needed."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Flight",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8083/api/flights/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"api",
+								"flights",
+								"1"
+							]
+						},
+						"description": "Deletes a flight by ID. Be careful – this removes the record."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "jwt_token",
+			"value": ""
+		}
+	]
+}

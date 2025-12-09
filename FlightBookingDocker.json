@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "Flight Booking Microservices",
+    "_postman_id": "ae9a70b0-c22b-4215-b317-aaaa11223301",
+    "description": "API Collection for Gateway -> Flight, Booking, Notification",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1) Search Flights",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromCity\": \"A\",\n  \"toCity\": \"B\",\n  \"departureFrom\": \"2025-01-10T10:00:00\",\n  \"departureTo\": \"2025-01-10T12:00:00\",\n  \"roundTrip\": false\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/flight/search", "host": ["localhost"], "port": "8080", "path": ["api", "flight", "search"] }
+      }
+    },
+    {
+      "name": "2) Get Flight By ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/flight/1", "host": ["localhost"], "port": "8080", "path": ["api", "flight", "1"] }
+      }
+    },
+    {
+      "name": "3) Get Available Seats",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/flight/1/seats", "host": ["localhost"], "port": "8080", "path": ["api", "flight", "1", "seats"] }
+      }
+    },
+    {
+      "name": "4) Add Flight Inventory",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"airlineCode\": \"AX\",\n  \"airlineName\": \"AirX\",\n  \"logoUrl\": \"logo.png\",\n  \"fromCity\": \"A\",\n  \"toCity\": \"B\",\n  \"departureTime\": \"2025-01-10T10:00:00\",\n  \"arrivalTime\": \"2025-01-10T12:00:00\",\n  \"roundTrip\": false,\n  \"totalSeats\": 50,\n  \"priceOneWay\": 2000,\n  \"priceRoundTrip\": 4000\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/flight/add", "host": ["localhost"], "port": "8080", "path": ["api", "flight", "add"] }
+      }
+    },
+    {
+      "name": "5) Create Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"flightId\": 1,\n  \"username\": \"john\",\n  \"numSeats\": 2\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/booking/create", "host": ["localhost"], "port": "8080", "path": ["api", "booking", "create"] }
+      }
+    },
+    {
+      "name": "6) Get Booking By ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:8080/api/booking/1", "host": ["localhost"], "port": "8080", "path": ["api", "booking", "1"] }
+      }
+    },
+    {
+      "name": "7) Send Notification (test only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@gmail.com\",\n  \"message\": \"Booking confirmed\"\n}"
+        },
+        "url": { "raw": "http://localhost:8080/api/notify/email", "host": ["localhost"], "port": "8080", "path": ["api", "notify", "email"] }
+      }
+    }
+  ]
+}
