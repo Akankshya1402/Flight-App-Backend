@@ -8,17 +8,19 @@ import com.flightapp.flightservice.exception.FlightNotFoundException;
 import com.flightapp.flightservice.mapper.FlightMapper;
 import com.flightapp.flightservice.repository.FlightRepository;
 import com.flightapp.flightservice.service.FlightService;
+import com.flightapp.flightservice.util.CSVHelper;
+
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-
 
 @Service
 public class FlightServiceImpl implements FlightService {
@@ -32,6 +34,10 @@ public class FlightServiceImpl implements FlightService {
         this.flightRepository = flightRepository;
     }
 
+    // ============================
+    // Add Inventory
+    // ============================
+
     @Override
     public FlightSummary addInventory(AddInventoryRequest request) {
         log.info("Adding inventory for airline={} from={} to={}",
@@ -41,6 +47,10 @@ public class FlightServiceImpl implements FlightService {
         Flight saved = flightRepository.save(entity);
         return FlightMapper.toSummary(saved);
     }
+
+    // ============================
+    // Search Flights
+    // ============================
 
     @Override
     @Cacheable(
@@ -72,7 +82,6 @@ public class FlightServiceImpl implements FlightService {
                         request.departureTo()
                 );
 
-        // Filter, map, sort
         List<FlightSummary> result = flights.stream()
                 .filter(f -> airlineName == null ||
                         f.getAirlineName().equalsIgnoreCase(airlineName))
@@ -82,10 +91,10 @@ public class FlightServiceImpl implements FlightService {
                 .sorted(getComparator(sortBy, sortDir))
                 .collect(Collectors.toList());
 
-        // Pagination
         int start = page * size;
         int end = Math.min(start + size, result.size());
         if (start >= result.size()) return Collections.emptyList();
+
         return result.subList(start, end);
     }
 
@@ -113,18 +122,24 @@ public class FlightServiceImpl implements FlightService {
                         Comparator.nullsLast(BigDecimal::compareTo)
                 );
                 break;
+
             case "airlineName":
                 comparator = Comparator.comparing(
                         FlightSummary::airlineName,
                         Comparator.nullsLast(String::compareToIgnoreCase)
                 );
                 break;
+
             case "departureTime":
             default:
                 comparator = Comparator.comparing(FlightSummary::departureTime);
         }
         return "desc".equalsIgnoreCase(sortDir) ? comparator.reversed() : comparator;
     }
+
+    // ============================
+    // Get Flight By ID
+    // ============================
 
     @Override
     public Optional<FlightSummary> getFlightById(Long id) {
@@ -136,6 +151,10 @@ public class FlightServiceImpl implements FlightService {
                     throw new FlightNotFoundException("Flight not found with id: " + id);
                 });
     }
+
+    // ============================
+    // Get All Flights
+    // ============================
 
     @Override
     public List<FlightSummary> getAllFlights(int page, int size) {
@@ -155,6 +174,9 @@ public class FlightServiceImpl implements FlightService {
         return flights.subList(start, end);
     }
 
+    // ============================
+    // Available Seats
+    // ============================
 
     @Override
     public int getAvailableSeats(Long id) {
@@ -165,5 +187,36 @@ public class FlightServiceImpl implements FlightService {
                 .orElseThrow(() ->
                         new FlightNotFoundException("Flight not found with id: " + id));
     }
+
+    // ============================
+    // ⬇️ NEW FEATURE: CSV Upload
+    // ============================
+
+    @Override
+    public Map<String, Object> importFlightsFromCSV(MultipartFile file) {
+        log.info("Processing CSV upload: {}", file.getOriginalFilename());
+
+        try {
+            List<Flight> flights = CSVHelper.convert(file.getInputStream());
+
+            // saveAll returns Iterable<Flight> in R2DBC
+            Iterable<Flight> savedIterable = flightRepository.saveAll(flights);
+
+            List<Flight> saved = new ArrayList<>();
+            savedIterable.forEach(saved::add);
+
+            return Map.of(
+                    "message", "Flights uploaded successfully",
+                    "count", saved.size(),
+                    "flights", saved
+            );
+
+        } catch (Exception e) {
+            log.error("CSV import failed: {}", e.getMessage());
+            throw new RuntimeException("Failed to process CSV: " + e.getMessage());
+        }
+    }
+
 }
+
 

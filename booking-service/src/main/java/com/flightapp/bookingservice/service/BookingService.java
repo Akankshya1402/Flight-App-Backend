@@ -8,17 +8,33 @@ import java.util.List;
 
 public interface BookingService {
 
+    // -----------------------------
+    // BOOKING
+    // -----------------------------
     TicketResponse bookTicket(Long flightId, BookingRequest request);
 
+    // -----------------------------
+    // QUERY
+    // -----------------------------
     TicketResponse getTicketByPnr(String pnr);
 
     List<TicketResponse> getBookingHistory(String email);
 
+    String getStatus(String pnr);
+
+    // -----------------------------
+    // CANCELLATION
+    // -----------------------------
     TicketResponse cancelBooking(String pnr);
 
-    // NEW
-    BigDecimal calculateFare(Long flightId, int seats);
+    /**
+     * Used by frontend to enable/disable Cancel button
+     * based on cancellation window (ex: 24 hours)
+     */
+    boolean isCancellationAllowed(String pnr);
 
-    // NEW
-    String getStatus(String pnr);
+    // -----------------------------
+    // FARE
+    // -----------------------------
+    BigDecimal calculateFare(Long flightId, int seats);
 }

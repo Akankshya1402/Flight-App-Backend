@@ -13,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/booking")
+@CrossOrigin(origins = "*") // frontend-backend integration
 public class BookingController {
 
     private final BookingService bookingService;
@@ -21,7 +22,9 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    // 201 CREATED
+    // ---------------------------------------------------------
+    // BOOK TICKET
+    // ---------------------------------------------------------
     @PostMapping("/{flightId}")
     public ResponseEntity<TicketResponse> bookTicket(
             @PathVariable Long flightId,
@@ -31,38 +34,62 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // BEFORE BOOKING — CALCULATE FARE
-    @PostMapping("/calc-fare/{flightId}")
+    // ---------------------------------------------------------
+    // CALCULATE FARE (PRE-BOOKING)
+    // ---------------------------------------------------------
+    @GetMapping("/fare/{flightId}")
     public ResponseEntity<BigDecimal> calculateFare(
             @PathVariable Long flightId,
             @RequestParam int seats
     ) {
-        BigDecimal fare = bookingService.calculateFare(flightId, seats);
-        return ResponseEntity.ok(fare);
+        return ResponseEntity.ok(
+                bookingService.calculateFare(flightId, seats)
+        );
     }
 
-    // CHECK STATUS
+    // ---------------------------------------------------------
+    // GET BOOKING STATUS
+    // ---------------------------------------------------------
     @GetMapping("/status/{pnr}")
     public ResponseEntity<String> getStatus(@PathVariable String pnr) {
-        return ResponseEntity.ok(bookingService.getStatus(pnr));
+        return ResponseEntity.ok(
+                bookingService.getStatus(pnr)
+        );
     }
 
+    // ---------------------------------------------------------
     // GET TICKET BY PNR
+    // ---------------------------------------------------------
     @GetMapping("/ticket/{pnr}")
-    public ResponseEntity<TicketResponse> getTicket(@PathVariable String pnr) {
-        return ResponseEntity.ok(bookingService.getTicketByPnr(pnr));
+    public ResponseEntity<TicketResponse> getTicketByPnr(
+            @PathVariable String pnr
+    ) {
+        return ResponseEntity.ok(
+                bookingService.getTicketByPnr(pnr)
+        );
     }
 
-    // BOOKING HISTORY
-    @GetMapping("/history/{email}")
-    public ResponseEntity<List<TicketResponse>> history(@PathVariable String email) {
-        return ResponseEntity.ok(bookingService.getBookingHistory(email));
+    // ---------------------------------------------------------
+    // BOOKING HISTORY (USED BY FRONTEND)
+    // ---------------------------------------------------------
+    @GetMapping("/history")
+    public ResponseEntity<List<TicketResponse>> bookingHistory(
+            @RequestParam String email
+    ) {
+        return ResponseEntity.ok(
+                bookingService.getBookingHistory(email)
+        );
     }
 
-    // 200
-    @DeleteMapping("/cancel/{pnr}")
-    public ResponseEntity<TicketResponse> cancel(@PathVariable String pnr) {
+    // ---------------------------------------------------------
+    // CANCEL BOOKING (24H WINDOW ENFORCED IN SERVICE)
+    // ---------------------------------------------------------
+    @PutMapping("/cancel/{pnr}")
+    public ResponseEntity<TicketResponse> cancelBooking(
+            @PathVariable String pnr
+    ) {
         TicketResponse response = bookingService.cancelBooking(pnr);
         return ResponseEntity.ok(response);
     }
 }
+

@@ -32,33 +32,41 @@ class BookingControllerTest {
 
     @Test
     void bookTicket_returns201() {
+
         BookingRequest req = new BookingRequest(
                 "John",
                 "a@a.com",
                 1,
-                List.of(new PassengerDto("A", "M", 22, "1A")), // <-- passengers in correct position
+                List.of(new PassengerDto("A", "M", 22, "1A")),
                 false,
                 LocalDateTime.now()
         );
-
-        TicketResponse resp = new TicketResponse(
-                "PNR",
+        
+        LocalDateTime cancelledAt = null;
+        
+        TicketResponse response = new TicketResponse(
+                "PNR123",
                 1L,
-                "A",
-                "B",
-                "C",
+                "IndiGo",
+                "BLR",
+                "DEL",
                 "John",
-                "a@a.com",
-                false,
+                "john@gmail.com",
+                true,
                 LocalDateTime.now(),
                 LocalDateTime.now(),
-                false,
-                null,
-                BigDecimal.TEN,
+
+                false,                 // ✅ cancelled
+
+                cancelledAt,
+                BigDecimal.valueOf(5000),
+                true,
                 List.of()
         );
 
-        when(bookingService.bookTicket(1L, req)).thenReturn(resp);
+
+
+        when(bookingService.bookTicket(1L, req)).thenReturn(response);
 
         var result = controller.bookTicket(1L, req);
 
@@ -67,20 +75,22 @@ class BookingControllerTest {
 
     @Test
     void getStatus_ok() {
-        when(bookingService.getStatus("X")).thenReturn("Confirmed");
+        when(bookingService.getStatus("X")).thenReturn("BOOKED");
 
         var response = controller.getStatus("X");
 
-        assertEquals("Confirmed", response.getBody());
+        assertEquals("BOOKED", response.getBody());
     }
 
     @Test
     void calcFare_ok() {
-        when(bookingService.calculateFare(1L, 2)).thenReturn(BigDecimal.TEN);
+        when(bookingService.calculateFare(1L, 2))
+                .thenReturn(BigDecimal.TEN);
 
         var response = controller.calculateFare(1L, 2);
 
         assertEquals(BigDecimal.TEN, response.getBody());
     }
 }
+
 

@@ -48,7 +48,11 @@ public class Booking {
     @Column(nullable = false)
     private LocalDateTime bookingTime;
 
-    private boolean cancelled;
+    /**
+     * BOOKED / CANCELLED
+     */
+    @Column(nullable = false, length = 20)
+    private String status;
 
     private LocalDateTime cancellationTime;
 
@@ -62,6 +66,8 @@ public class Booking {
             fetch = FetchType.EAGER
     )
     private List<Passenger> passengers = new ArrayList<>();
+
+    // ===== Constructors =====
 
     public Booking() {}
 
@@ -78,13 +84,14 @@ public class Booking {
         this.mealRequired = builder.mealRequired;
         this.journeyDate = builder.journeyDate;
         this.bookingTime = builder.bookingTime;
-        this.cancelled = builder.cancelled;
+        this.status = builder.status;
         this.cancellationTime = builder.cancellationTime;
         this.totalAmount = builder.totalAmount;
         this.passengers = builder.passengers;
     }
 
-    // Builder (creational pattern)
+    // ===== Builder =====
+
     public static class Builder {
         private Long id;
         private String pnr;
@@ -98,7 +105,7 @@ public class Booking {
         private boolean mealRequired;
         private LocalDateTime journeyDate;
         private LocalDateTime bookingTime;
-        private boolean cancelled;
+        private String status = "BOOKED";
         private LocalDateTime cancellationTime;
         private BigDecimal totalAmount;
         private List<Passenger> passengers = new ArrayList<>();
@@ -115,19 +122,38 @@ public class Booking {
         public Builder mealRequired(boolean mealRequired) { this.mealRequired = mealRequired; return this; }
         public Builder journeyDate(LocalDateTime journeyDate) { this.journeyDate = journeyDate; return this; }
         public Builder bookingTime(LocalDateTime bookingTime) { this.bookingTime = bookingTime; return this; }
-        public Builder cancelled(boolean cancelled) { this.cancelled = cancelled; return this; }
+        public Builder status(String status) { this.status = status; return this; }
         public Builder cancellationTime(LocalDateTime cancellationTime) { this.cancellationTime = cancellationTime; return this; }
         public Builder totalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; return this; }
         public Builder passengers(List<Passenger> passengers) { this.passengers = passengers; return this; }
+
+        // 🔥 TEST & LEGACY COMPATIBILITY
+        public Builder cancelled(boolean cancelled) {
+            this.status = cancelled ? "CANCELLED" : "BOOKED";
+            return this;
+        }
 
         public Booking build() {
             return new Booking(this);
         }
     }
 
-    // getters & setters (JPA needs them)
-    public Long getId() { return id; }
+    // ===== Compatibility Methods (DO NOT REMOVE) =====
 
+    public boolean isCancelled() {
+        return "CANCELLED".equals(this.status);
+    }
+
+    public void setCancelled(boolean cancelled) {
+        this.status = cancelled ? "CANCELLED" : "BOOKED";
+        if (cancelled && this.cancellationTime == null) {
+            this.cancellationTime = LocalDateTime.now();
+        }
+    }
+
+    // ===== Getters & Setters =====
+
+    public Long getId() { return id; }
     public String getPnr() { return pnr; }
     public void setPnr(String pnr) { this.pnr = pnr; }
 
@@ -161,8 +187,8 @@ public class Booking {
     public LocalDateTime getBookingTime() { return bookingTime; }
     public void setBookingTime(LocalDateTime bookingTime) { this.bookingTime = bookingTime; }
 
-    public boolean isCancelled() { return cancelled; }
-    public void setCancelled(boolean cancelled) { this.cancelled = cancelled; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
     public LocalDateTime getCancellationTime() { return cancellationTime; }
     public void setCancellationTime(LocalDateTime cancellationTime) { this.cancellationTime = cancellationTime; }
@@ -173,5 +199,4 @@ public class Booking {
     public List<Passenger> getPassengers() { return passengers; }
     public void setPassengers(List<Passenger> passengers) { this.passengers = passengers; }
 }
-
 

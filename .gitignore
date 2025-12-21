@@ -1,0 +1,17 @@
+# Eclipse / IDE
+.metadata/
+.settings/
+.project
+.classpath
+.sonarlint/
+
+# Build
+target/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env

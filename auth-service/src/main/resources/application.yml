@@ -1,15 +1,16 @@
 server:
-  port: 8081
+  port: 8084
 
 spring:
   application:
     name: auth-service
 
+  # Config server (safe even if not running)
   config:
     import: "optional:configserver:http://localhost:8888/"
 
   datasource:
-    url: jdbc:mysql://localhost:3306/flightapp_auth?createDatabaseIfNotExist=true
+    url: jdbc:mysql://localhost:3306/authdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
     username: root
     password: Root@123
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -18,6 +19,9 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
 
 eureka:
   client:
@@ -28,6 +32,13 @@ eureka:
   instance:
     prefer-ip-address: true
 
+# 🔐 JWT CONFIG (used by security filters)
 jwt:
   secret: QWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo4OTg3NjU1NA==
-  expiration: 3600000
+  expiration: 3600000   # 1 hour (ms)
+
+logging:
+  level:
+    root: INFO
+    com.flightapp.authservice: DEBUG
+

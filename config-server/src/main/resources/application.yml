@@ -14,3 +14,12 @@ spring:
           clone-on-start: true
           force-pull: true
           timeout: 10
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka
+  instance:
+    prefer-ip-address: true

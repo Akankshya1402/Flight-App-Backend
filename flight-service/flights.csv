@@ -1,0 +1,3 @@
+airlineCode,airlineName,logoUrl,fromCity,toCity,departureTime,arrivalTime,roundTrip,availableSeats,priceOneWay,priceRoundTrip
+AI101,Air India,https://logo.png,DEL,MUM,2025-12-10T10:00,2025-12-10T12:00,false,120,4500,8000
+AI202,Indigo,https://logo2.png,MUM,BLR,2025-12-10T15:00,2025-12-10T17:00,true,95,4000,7000

@@ -2,6 +2,9 @@ version: "3.8"
 
 services:
 
+  # =======================
+  # MYSQL DATABASE
+  # =======================
   mysql:
     image: mysql:8.0
     container_name: mysql
@@ -13,10 +16,13 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./flight-service/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/1-flight.sql
+      - ./docker/mysql:/docker-entrypoint-initdb.d   # Contains init.sql
     networks:
       - micro-net
 
+  # =======================
+  # RABBITMQ
+  # =======================
   rabbitmq:
     image: rabbitmq:3-management
     container_name: rabbitmq
@@ -26,6 +32,9 @@ services:
     networks:
       - micro-net
 
+  # =======================
+  # EUREKA SERVER
+  # =======================
   eureka-server:
     build: ./eureka-server
     container_name: eureka-server
@@ -34,6 +43,9 @@ services:
     networks:
       - micro-net
 
+  # =======================
+  # CONFIG SERVER
+  # =======================
   config-server:
     build: ./config-server
     container_name: config-server
@@ -44,6 +56,9 @@ services:
     networks:
       - micro-net
 
+  # =======================
+  # API GATEWAY
+  # =======================
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
@@ -54,7 +69,12 @@ services:
       - "8080:8080"
     networks:
       - micro-net
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
 
+  # =======================
+  # FLIGHT SERVICE
+  # =======================
   flight-service:
     build: ./flight-service
     container_name: flight-service
@@ -62,17 +82,20 @@ services:
       - mysql
       - config-server
       - eureka-server
-    environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/flightdb
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: Root@123
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
     ports:
       - "8081:8081"
     networks:
       - micro-net
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/flightdb?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Root@123
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
 
+  # =======================
+  # BOOKING SERVICE
+  # =======================
   booking-service:
     build: ./booking-service
     container_name: booking-service
@@ -81,18 +104,21 @@ services:
       - rabbitmq
       - config-server
       - eureka-server
-    environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bookingdb
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: Root@123
-      SPRING_RABBITMQ_HOST: rabbitmq
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
     ports:
       - "8082:8082"
     networks:
       - micro-net
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bookingdb?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Root@123
+      SPRING_RABBITMQ_HOST: rabbitmq
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
 
+  # =======================
+  # NOTIFICATION SERVICE
+  # =======================
   notification-service:
     build: ./notification-service
     container_name: notification-service
@@ -100,15 +126,39 @@ services:
       - rabbitmq
       - config-server
       - eureka-server
-    environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_RABBITMQ_HOST: rabbitmq
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
     ports:
       - "8083:8083"
     networks:
       - micro-net
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
 
+  # =======================
+  # AUTH SERVICE
+  # =======================
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    depends_on:
+      - mysql
+      - config-server
+      - eureka-server
+    ports:
+      - "8084:8084"
+    networks:
+      - micro-net
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/authdb?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Root@123
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+
+# =======================
+# NETWORK & VOLUMES
+# =======================
 networks:
   micro-net:
 
