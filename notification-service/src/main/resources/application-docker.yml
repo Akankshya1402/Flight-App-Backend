@@ -1,0 +1,60 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: notification-service
+
+  # =======================
+  # CONFIG SERVER
+  # =======================
+  config:
+    import: optional:configserver:http://config-server:8888/
+
+  # =======================
+  # MAIL (GMAIL SMTP)
+  # =======================
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${SPRING_MAIL_USERNAME}
+    password: ${SPRING_MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  # =======================
+  # RABBITMQ
+  # =======================
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
+# =======================
+# EUREKA
+# =======================
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka
+  instance:
+    prefer-ip-address: true
+
+# =======================
+# LOGGING
+# =======================
+logging:
+  level:
+    root: INFO
+    com.flightapp.notificationservice: DEBUG
+    org.springframework.mail: DEBUG

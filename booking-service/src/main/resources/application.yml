@@ -1,39 +1,6 @@
-server:
-  port: 8082
-
 spring:
   application:
     name: booking-service
-
-  # Use config-server ONLY if it is actually running
-  config:
-    import: "optional:configserver:http://localhost:8888/"
-
-  datasource:
-    url: jdbc:mysql://localhost:3306/bookingdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: Root@123
-    driver-class-name: com.mysql.cj.jdbc.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-
-eureka:
-  client:
-    register-with-eureka: true
-    fetch-registry: true
-    service-url:
-      defaultZone: http://localhost:8761/eureka
-  instance:
-    prefer-ip-address: true
 
 # =========================
 # Booking business configs

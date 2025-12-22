@@ -247,23 +247,26 @@ public class BookingServiceImpl implements BookingService {
 
     private void sendBookingEmail(Booking booking) {
         emailProducer.sendBookingEmail(
-                new EmailMessage(
-                        booking.getEmail(),
-                        "Booking Confirmed - " + booking.getPnr(),
-                        "Your flight booking is confirmed"
-                )
+            new EmailMessage(
+                booking.getEmail(),
+                "Booking Confirmed - " + booking.getPnr(),
+                "Your flight booking is confirmed",
+                "BOOKED"
+            )
         );
     }
 
     private void sendCancellationEmail(Booking booking) {
         emailProducer.sendBookingEmail(
-                new EmailMessage(
-                        booking.getEmail(),
-                        "Booking Cancelled - " + booking.getPnr(),
-                        "Your booking has been cancelled"
-                )
+            new EmailMessage(
+                booking.getEmail(),
+                "Booking Cancelled - " + booking.getPnr(),
+                "Your booking has been cancelled",
+                "CANCELLED"
+            )
         );
     }
+
 
     private String generatePnr() {
         return "PNR-" + UUID.randomUUID()

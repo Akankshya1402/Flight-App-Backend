@@ -1,28 +1,55 @@
-version: "3.8"
-
 services:
 
   # =======================
-  # MYSQL DATABASE
+  # DATABASES
   # =======================
-  mysql:
-    image: mysql:8.0
-    container_name: mysql
-    restart: always
+
+  mysql-auth:
+    image: mysql:8.4
+    container_name: mysql-auth
+    command: --default-authentication-plugin=mysql_native_password
     environment:
       MYSQL_ROOT_PASSWORD: Root@123
-    command: --default-authentication-plugin=mysql_native_password
+      MYSQL_DATABASE: authdb
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./docker/mysql:/docker-entrypoint-initdb.d   # Contains init.sql
+      - auth-db:/var/lib/mysql
+    networks:
+      - micro-net
+
+  mysql-flight:
+    image: mysql:8.4
+    container_name: mysql-flight
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: Root@123
+      MYSQL_DATABASE: flightdb
+    ports:
+      - "3308:3306"
+    volumes:
+      - flight-db:/var/lib/mysql
+    networks:
+      - micro-net
+
+  mysql-booking:
+    image: mysql:8.4
+    container_name: mysql-booking
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: Root@123
+      MYSQL_DATABASE: bookingdb
+    ports:
+      - "3309:3306"
+    volumes:
+      - booking-db:/var/lib/mysql
     networks:
       - micro-net
 
   # =======================
   # RABBITMQ
   # =======================
+
   rabbitmq:
     image: rabbitmq:3-management
     container_name: rabbitmq
@@ -35,6 +62,7 @@ services:
   # =======================
   # EUREKA SERVER
   # =======================
+
   eureka-server:
     build: ./eureka-server
     container_name: eureka-server
@@ -46,6 +74,7 @@ services:
   # =======================
   # CONFIG SERVER
   # =======================
+
   config-server:
     build: ./config-server
     container_name: config-server
@@ -59,108 +88,104 @@ services:
   # =======================
   # API GATEWAY
   # =======================
+
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
     depends_on:
-      - config-server
       - eureka-server
+      - config-server
     ports:
       - "8080:8080"
     networks:
       - micro-net
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
+      SPRING_PROFILES_ACTIVE: docker
+
+  # =======================
+  # AUTH SERVICE
+  # =======================
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    depends_on:
+      - mysql-auth
+      - eureka-server
+      - config-server
+    ports:
+      - "8084:8084"
+    networks:
+      - micro-net
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
 
   # =======================
   # FLIGHT SERVICE
   # =======================
+
   flight-service:
     build: ./flight-service
     container_name: flight-service
     depends_on:
-      - mysql
-      - config-server
+      - mysql-flight
       - eureka-server
     ports:
       - "8081:8081"
     networks:
       - micro-net
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/flightdb?allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: Root@123
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_PROFILES_ACTIVE: docker
 
   # =======================
   # BOOKING SERVICE
   # =======================
+
   booking-service:
     build: ./booking-service
     container_name: booking-service
     depends_on:
-      - mysql
+      - mysql-booking
       - rabbitmq
-      - config-server
       - eureka-server
+      - config-server
     ports:
       - "8082:8082"
     networks:
       - micro-net
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bookingdb?allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: Root@123
-      SPRING_RABBITMQ_HOST: rabbitmq
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_PROFILES_ACTIVE: docker
 
   # =======================
   # NOTIFICATION SERVICE
   # =======================
+
   notification-service:
     build: ./notification-service
     container_name: notification-service
     depends_on:
       - rabbitmq
-      - config-server
       - eureka-server
+      - config-server
     ports:
       - "8083:8083"
     networks:
       - micro-net
     environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_RABBITMQ_HOST: rabbitmq
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
-
-  # =======================
-  # AUTH SERVICE
-  # =======================
-  auth-service:
-    build: ./auth-service
-    container_name: auth-service
-    depends_on:
-      - mysql
-      - config-server
-      - eureka-server
-    ports:
-      - "8084:8084"
-    networks:
-      - micro-net
-    environment:
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/authdb?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: Root@123
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_MAIL_USERNAME: flightapp.notify@gmail.com
+      SPRING_MAIL_PASSWORD: mmdbgltcbfuxobmc
 
 # =======================
 # NETWORK & VOLUMES
 # =======================
+
 networks:
   micro-net:
 
 volumes:
-  mysql_data:
+  auth-db:
+  flight-db:
+  booking-db:
+
+

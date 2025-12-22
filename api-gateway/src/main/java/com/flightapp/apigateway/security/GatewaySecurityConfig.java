@@ -25,33 +25,30 @@ public class GatewaySecurityConfig {
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
 
         return http
-                .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                // you already have separate CorsConfig for CORS
-                .authorizeExchange(exchanges -> exchanges
+            .csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-                        // ===== PUBLIC ENDPOINTS =====
-                        // (adjust according to where your login/register/health endpoints are)
-                        .pathMatchers("/actuator/**").permitAll()
-                        .pathMatchers("/eureka/**").permitAll()
-                        .pathMatchers("/api/auth/**").permitAll()
-                        .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+            .authorizeExchange(exchanges -> exchanges
 
-                        // ===== PROTECTED APIs =====
-                        // Match the paths you use in application.yml routes:
-                        // e.g. /api/flights/**, /api/bookings/**, /api/notify/** etc.
+                // ===== PUBLIC ENDPOINTS =====
+                .pathMatchers(
+                    "/auth/**",          // 🔥 FIXED
+                    "/actuator/**",
+                    "/eureka/**"
+                ).permitAll()
 
-                        .pathMatchers("/api/admin/**").hasRole(ADMIN)
-                        .pathMatchers("/api/**").hasAnyRole(ADMIN, USER)
+                .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // anything else must be authenticated
-                        .anyExchange().authenticated()
-                )
+                // ===== PROTECTED APIs =====
+                .pathMatchers("/api/admin/**").hasRole(ADMIN)
+                .pathMatchers("/api/**").hasAnyRole(ADMIN, USER)
 
-                // add JWT filter at authentication stage, same as your friend
-                .addFilterAt(jwtFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+                .anyExchange().authenticated()
+            )
 
-                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
-                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                .build();
+            .addFilterAt(jwtFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+            .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+            .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
+            .build();
     }
+
 }

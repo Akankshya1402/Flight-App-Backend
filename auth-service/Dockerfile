@@ -1,20 +1,28 @@
-# ===== Build Stage =====
-FROM maven:3.9.4-eclipse-temurin-17 AS build
-
+# ---------- BUILD STAGE ----------
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
+
+# cache dependencies
 COPY pom.xml .
-RUN mvn -e -B dependency:go-offline
+RUN mvn -B dependency:go-offline
 
+# build
 COPY src ./src
-
 RUN mvn clean package -DskipTests
 
-# ===== Runtime Stage =====
-FROM eclipse-temurin:17-jdk-alpine
 
+# ---------- RUNTIME STAGE ----------
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+
+COPY --from=build /app/target/auth-service-*.jar app.jar
+
+# Docker profile
+ENV SPRING_PROFILES_ACTIVE=docker
+
+# JVM optimizations
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
 
 EXPOSE 8084
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
